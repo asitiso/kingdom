@@ -24,7 +24,32 @@ async function startKingdomGame(engine, options) {
       navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
     }
   }
-  return engine.startGame(options);
+  const delayNotice = document.getElementById("kingdom-loading-delay");
+  if (!delayNotice) return engine.startGame(options);
+  delayNotice.querySelector("button").addEventListener("click", () => location.reload());
+  let lastReceived = 0;
+  let lastProgressAt = performance.now();
+  const delayTimer = setInterval(() => {
+    if (delayNotice.hidden && performance.now() - lastProgressAt >= 20_000) {
+      delayNotice.hidden = false;
+    }
+  }, 1000);
+
+  try {
+    return await engine.startGame({
+      ...options,
+      onProgress(current, total) {
+        if (current !== lastReceived) {
+          lastReceived = current;
+          lastProgressAt = performance.now();
+          if (!delayNotice.hidden) delayNotice.hidden = true;
+        }
+        options.onProgress(current, total);
+      },
+    });
+  } finally {
+    clearInterval(delayTimer);
+  }
 }
 
 function reportKingdomStartupProgress(current, total) {

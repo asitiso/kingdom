@@ -39,6 +39,9 @@ const shell = original.replace('<html lang="en">', '<html lang="ko">').replace("
         height: auto;
         border-radius: 1rem;
       }
+      @media (max-height: 450px) {
+        #status > #status-splash { top: 10%; bottom: auto; }
+      }
       #kingdom-progress {
         display: none;
         position: absolute;
@@ -68,7 +71,8 @@ const shell = original.replace('<html lang="en">', '<html lang="ko">').replace("
         color: #fff0cf;
       }
       #kingdom-startup-message { margin: 0 0 1rem; }
-      #kingdom-retry {
+      #kingdom-loading-delay p { margin: 0.75rem 0 0.5rem; }
+      #kingdom-retry, .kingdom-retry {
         min-height: 48px;
         padding: 0.5rem 1.25rem;
         border: 1px solid #f1d18c;
@@ -79,13 +83,20 @@ const shell = original.replace('<html lang="en">', '<html lang="ko">').replace("
         font-weight: bold;
         cursor: pointer;
       }
-      #kingdom-retry:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+      #kingdom-retry:focus-visible, .kingdom-retry:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 3px;
+      }
     </style>
     <script src="/web-cache.js"></script>`)
   .replace(splashSource, 'src="/app-icon-192.png"')
   .replace(progressElement, `<div id="kingdom-progress">
       <p id="kingdom-progress-text">다운로드 준비 중</p>
       <progress id="status-progress" aria-label="게임 데이터 다운로드"></progress>
+      <div id="kingdom-loading-delay" hidden>
+        <p id="kingdom-loading-delay-message">게임 로딩이 지연되고 있습니다.</p>
+        <button type="button" class="kingdom-retry" aria-describedby="kingdom-loading-delay-message">다시 시도</button>
+      </div>
     </div>`)
   .replace(progressDisplay, "statusProgress.parentElement.style.display")
   .replace(progressCallback, `${progressCallback}\n\t\t\t\treportKingdomStartupProgress(current, total);`)
