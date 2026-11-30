@@ -64,7 +64,7 @@ const ATTACK_DRAG_DISTANCE := 18.0
 const OPENING_GAUGE_WIDTH := 300.0
 const BOSS_GAUGE_WIDTH := 258.0
 const BOSS_GAUGE_WITH_DAMAGE_WIDTH := 124.0
-const AIM_HINT := "전장으로 끌거나 다시 눌러 조준한 뒤, 목표에서 손을 떼세요."
+const AIM_HINT := "목표를 눌러 시전 · 다른 스킬을 눌러 조준 변경"
 const SUPPORT_AIM_HINT := "동료 카드나 전장으로 끌어 놓거나, 지원할 위치를 누르세요."
 const BOSS_AIM_HINT := "보스 체력표나 전장으로 끌어 놓거나, 시전할 위치를 누르세요."
 const WARNING_AIM_HINT := "피격 경고의 ‘기술 사용’으로 끌어 놓거나, 다시 눌러 시전하세요."
@@ -21046,10 +21046,15 @@ func _clear_skill_hold(canceled := false) -> void:
 
 func _skill_pressed(slot: int) -> void:
 	if not skill_tap_suppressed and not is_instance_valid(modal):
-		if aim_pick_pending:
-			arena.preview(slot)
-		else:
-			arena.quick_cast(slot)
+		_activate_battle_skill(slot)
+
+func _activate_battle_skill(slot: int) -> void:
+	if aim_pick_pending or arena.range_slot >= 0:
+		arena.preview(slot)
+		if arena.range_slot == slot:
+			_skill_cast_feedback("")
+	else:
+		arena.quick_cast(slot)
 
 func _combo_down() -> void:
 	if not is_instance_valid(modal):
@@ -22564,7 +22569,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		elif is_instance_valid(arena) and event.keycode in [KEY_1, KEY_2, KEY_3]:
 			battle_move_focus = -1
-			arena.quick_cast(event.keycode - KEY_1)
+			_activate_battle_skill(event.keycode - KEY_1)
 	if (event is InputEventScreenTouch and event.pressed and not event.is_canceled()
 			and (battle_move_focus < 0 or battle_move_attack_origin != Vector2.INF)):
 		var order := _world_press(event.position)

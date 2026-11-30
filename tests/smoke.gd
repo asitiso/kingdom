@@ -1731,6 +1731,25 @@ func check_short_press_range_aim() -> void:
 	battle.order_attack(nearby)
 	click(game.skill_buttons[1].get_global_rect().get_center())
 	expect(battle.range_slot == -1 and edda.cooldowns[1] > 0.0, "a short click with a reachable target still casts immediately")
+	edda.cooldowns[0] = 0.0
+	edda.cooldowns[1] = 0.0
+	game._refresh_battle()
+	var hp_before_switch := nearby.hp
+	platform_touch(game.aim_picker.get_global_rect().get_center())
+	platform_touch(game.skill_buttons[0].get_global_rect().get_center())
+	platform_touch(game.skill_buttons[1].get_global_rect().get_center())
+	expect(battle.range_slot == 1 and edda.cooldowns[0] == 0.0 and edda.cooldowns[1] == 0.0
+		and nearby.hp == hp_before_switch and battle.order_target == nearby,
+		"touching another skill while aiming changes the preview without spending a skill")
+	press_key(KEY_1)
+	expect(battle.range_slot == 0 and edda.cooldowns[0] == 0.0 and nearby.hp == hp_before_switch,
+		"number keys switch an active aim without firing")
+	if battle.range_slot == 0:
+		platform_touch(nearby.at)
+		expect(battle.range_slot == -1 and edda.cooldowns[0] > 0.0 and edda.cooldowns[1] == 0.0,
+			"tapping the target spends only the newly aimed skill")
+	if battle.range_slot >= 0:
+		press_key(KEY_ESCAPE)
 	edda.cooldowns[1] = 0.0
 	battle.order_attack(distant)
 	press_key(KEY_2)
@@ -2257,8 +2276,8 @@ func check_secondary_skill_drag() -> void:
 	press_at(other_spell, true)
 	platform_finger(spell, false, 3)
 	press_at(other_spell, false)
-	expect(game.modal == null and yuna.cooldowns[1] > 0.0 and yuna.cooldowns[0] == 0.0,
-		"an old touch canceled by pause cannot cast or disturb a newer skill press")
+	expect(game.modal == null and battle.range_slot == 1 and yuna.cooldowns[1] == 0.0 and yuna.cooldowns[0] == 0.0,
+		"an old touch canceled by pause cannot cast or disturb a newer aim selection")
 	game._refresh_battle()
 	platform_finger(parked, true)
 	platform_finger(spell, true, 2)
