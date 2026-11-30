@@ -44,9 +44,12 @@ find "$project/assets/backdrops" -type f -name '*.webp.import' \
     -exec sed -i -E 's|^compress/lossy_quality=0\.96\r?$|compress/lossy_quality=0.90|' {} +
 
 "$godot" --headless --editor --path "$project" --import
-"$godot" --headless --path "$project" --export-release Web "$root/dist/index.html"
+generated="$scratch/export"
+mkdir -p "$generated"
+"$godot" --headless --path "$project" --export-release Web "$generated/index.html"
 for output in index.html index.js index.pck index.wasm; do
-    test -s "dist/$output"
+    test -s "$generated/$output"
 done
+node tools/prepare_web_release.mjs "$generated" "$root/dist"
 cp tools/web-template/LICENSE.txt dist/godot-license.txt
 cp tools/web-template/COPYRIGHT.txt dist/godot-copyright.txt

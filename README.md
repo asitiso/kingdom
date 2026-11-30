@@ -36,7 +36,7 @@
 
 - **Windows** · Godot 4.7.2에서 [project.godot](project.godot)을 열고 **F5**.
 - **Android** · PowerShell 7에서 `./tools/build_android_debug.ps1`을 실행합니다. Android Build Tools 35 이상으로 버전·서명·16KB 정렬을 검증한 뒤 APK를 `build/`에 버전별 이름으로 저장합니다. 다른 드라이브를 쓸 때는 `-ApkPath`에 전체 경로를 지정합니다. 기존 파일 검증에는 `-VerifyOnly -ApkPath <APK 경로>`를 사용합니다.
-- **웹** · Linux에서 `bash tools/build_web.sh`를 실행하면 정적 사이트가 `dist/`에 생성됩니다. Godot 4.7.2가 이미 설치되어 있으면 `GODOT_BIN`으로 실행 파일을 지정할 수 있습니다. Vercel도 같은 명령으로 웹 빌드를 생성합니다. 웹용 배경은 임시 프로젝트에서 압축하며, 원본 파일과 Windows·Android 가져오기 설정은 그대로 사용합니다.
+- **웹** · Linux와 Node.js 환경에서 `bash tools/build_web.sh`를 실행하면 정적 사이트가 `dist/`에 생성됩니다. Godot 4.7.2가 이미 설치되어 있으면 `GODOT_BIN`으로 실행 파일을 지정할 수 있습니다. Vercel도 같은 명령으로 웹 빌드를 생성합니다. 웹 제공에는 HTTPS를 사용합니다. 브라우저가 허용하면 같은 버전의 게임 데이터를 캐시에 보관합니다.
 
 웹에서는 브라우저별로 진행을 저장합니다. 이전 검수 스크린샷과 생성된 APK는 로컬 작업 자료이며, Git에는 웹 빌드에 필요한 소스와 에셋을 포함합니다.
 
