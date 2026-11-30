@@ -63,13 +63,47 @@ async function getLaunchPage(request) {
   try {
     const response = await fetch(request);
     return { response, cacheWrite: cacheLaunchPage(response.clone()) };
-  } catch (error) {
-    for (const name of [cacheName, ...await previousCacheNames()]) {
-      const page = await completeLaunchPage(name);
-      if (page) return { response: page };
+  } catch {
+    try {
+      for (const name of [cacheName, ...await previousCacheNames()]) {
+        const page = await completeLaunchPage(name);
+        if (page) return { response: page };
+      }
+    } catch {
+      // Show the same recovery action if the browser cannot read its cache.
     }
-    throw error;
+    return { response: offlineLaunchNotice() };
   }
+}
+
+function offlineLaunchNotice() {
+  return new Response(`<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>잊혀진 왕국의 길</title>
+<style>
+  body { margin: 0; padding: 1rem; box-sizing: border-box; min-height: 100vh;
+    display: grid; place-items: center; background: #191526; color: #fff0cf;
+    font: 1rem/1.55 system-ui, sans-serif; word-break: keep-all; }
+  main { box-sizing: border-box; width: min(100%, 28rem); padding: 1.5rem;
+    border: 1px solid #927347; border-radius: .75rem; background: #241f36; }
+  h1 { margin: 0; font-size: 1.35rem; }
+  p { margin: .65rem 0 1.15rem; }
+  a { display: inline-grid; place-items: center; min-height: 48px; padding: 0 1.25rem;
+    border-radius: .5rem; background: #f0c477; color: #241c31; font-weight: bold;
+    text-decoration: none; }
+  a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+</style>
+<main>
+  <h1>인터넷 연결이 필요합니다</h1>
+  <p>게임 다운로드를 마치면 오프라인에서도 열 수 있습니다.</p>
+  <a href="/">다시 시도</a>
+</main>
+</html>`, {
+    status: 503,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+  });
 }
 
 async function previousCacheNames() {
