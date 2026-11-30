@@ -19,8 +19,11 @@ const original = await readFile(join(source, "index.html"), "utf8");
 if (!original.includes("<head>") || !original.includes("engine.startGame({")) {
   throw new Error("The Godot Web shell changed. Check the game cache integration.");
 }
-const shell = original.replace("<head>", `<head>
+const shell = original.replace('<html lang="en">', '<html lang="ko">').replace("<head>", `<head>
     <base href="/game/${release}/">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#191526">
+    <meta name="apple-mobile-web-app-title" content="왕국의 길">
     <script src="/web-cache.js"></script>`)
   .replace("engine.startGame({", "startKingdomGame(engine, {");
 
@@ -32,7 +35,9 @@ if (dirname(resolvedGameDirectory) !== await realpath(output)) {
 const assetDirectory = join(resolvedGameDirectory, release);
 await mkdir(assetDirectory, { recursive: true });
 await Promise.all(assetNames.map(name => copyFile(join(source, name), join(assetDirectory, name))));
-await Promise.all(["web-cache.js", "cache-worker.js"].map(name => copyFile(join("tools", "web", name), join(output, name))));
+const webFiles = ["web-cache.js", "cache-worker.js", "manifest.webmanifest", "app-icon-512.png"];
+await Promise.all(webFiles.map(name => copyFile(join("tools", "web", name), join(output, name))));
+await copyFile(join(source, "index.icon.png"), join(output, "app-icon-192.png"));
 await writeFile(join(output, "index.html"), shell);
 
 // Remove older generated files when building repeatedly in the same workspace.

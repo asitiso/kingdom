@@ -6,6 +6,12 @@
   "outputDirectory": "dist",
   "headers": [
     {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" }
+      ]
+    },
+    {
       "source": "/game/:release/index.wasm",
       "headers": [
         { "key": "Content-Type", "value": "application/wasm" }
