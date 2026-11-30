@@ -1,0 +1,16 @@
+{
+	"id": "yuna",
+	"name": "유나",
+	"role": "성가사",
+	"hp": 106,
+	"speed": 201,
+	"damage": 12,
+	"reach": 230,
+	"rate": 1.06,
+	"tint": "#cfefbd",
+	"skills": [
+		{"name":"기억의 노래","kind":"hymn","damage":10,"reach":260,"radius":116,"cooldown":9.0},
+		{"name":"은빛 기도","kind":"guard","damage":31,"reach":205,"radius":145,"cooldown":10.0},
+		{"name":"성가의 빛","kind":"sweep","damage":42,"reach":300,"radius":93,"cooldown":5.5}
+	]
+}

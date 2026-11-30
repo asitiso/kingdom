@@ -1,0 +1,22 @@
+[
+	{"id":"leon","name":"레온","role":"검사","hp":126,"speed":210,"damage":16,"reach":66,"rate":0.8,"tint":"#7fc9ff","skills":[
+		{"name":"푸른 돌진","kind":"dash","damage":33,"reach":260,"radius":46,"cooldown":4.5},
+		{"name":"가로 베기","kind":"sweep","damage":26,"reach":135,"radius":88,"cooldown":6.0},
+		{"name":"푸른 결의","kind":"guard","damage":24,"reach":150,"radius":130,"cooldown":9.0}
+	]},
+	{"id":"rian","name":"리안","role":"궁수","hp":94,"speed":200,"damage":12,"reach":260,"rate":0.95,"tint":"#aade84","skills":[
+		{"name":"바람 화살","kind":"arrow","damage":33,"reach":450,"radius":30,"cooldown":4.0},
+		{"name":"약점 표식","kind":"mark","damage":17,"reach":440,"radius":36,"cooldown":6.0},
+		{"name":"쌍잎 사격","kind":"sweep","damage":24,"reach":340,"radius":110,"cooldown":8.0}
+	]},
+	{"id":"edda","name":"에다","role":"마법사","hp":89,"speed":188,"damage":13,"reach":220,"rate":1.05,"tint":"#c7a0ff","skills":[
+		{"name":"서리 매듭","kind":"freeze","damage":23,"reach":335,"radius":102,"cooldown":7.0},
+		{"name":"잔불 폭발","kind":"sweep","damage":38,"reach":310,"radius":105,"cooldown":6.0},
+		{"name":"수정 장막","kind":"guard","damage":27,"reach":140,"radius":125,"cooldown":10.0}
+	]},
+	{"id":"doran","name":"도란","role":"수호기사","hp":156,"speed":178,"damage":10,"reach":63,"rate":1.05,"tint":"#ffe097","skills":[
+		{"name":"방패 밀치기","kind":"dash","damage":26,"reach":185,"radius":48,"cooldown":4.0},
+		{"name":"온기의 맹세","kind":"heal","damage":42,"reach":220,"radius":160,"cooldown":10.0},
+		{"name":"백금 방벽","kind":"guard","damage":38,"reach":180,"radius":170,"cooldown":9.0}
+	]}
+]

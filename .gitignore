@@ -1,0 +1,12 @@
+.godot/
+.vercel/
+.codex-attachments/
+/build/
+/dist/
+/docs/screenshots/
+*.tmp
+*.apk
+*.idsig
+*.aab
+*.keystore
+*.translation

@@ -1,0 +1,16 @@
+{
+	"id": "tio",
+	"name": "티오",
+	"role": "연금술사",
+	"hp": 101,
+	"speed": 216,
+	"damage": 13,
+	"reach": 237,
+	"rate": 0.92,
+	"tint": "#f8c981",
+	"skills": [
+		{"name":"측량 장치","kind":"disrupt","damage":26,"reach":315,"radius":122,"cooldown":6.5},
+		{"name":"반짝 유리병","kind":"sweep","damage":43,"reach":315,"radius":105,"cooldown":5.5},
+		{"name":"별가루 방벽","kind":"guard","damage":30,"reach":180,"radius":142,"cooldown":9.0}
+	]
+}

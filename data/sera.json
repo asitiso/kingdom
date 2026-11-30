@@ -1,0 +1,16 @@
+{
+	"id": "sera",
+	"name": "세라",
+	"role": "도적",
+	"hp": 108,
+	"speed": 250,
+	"damage": 17,
+	"reach": 67,
+	"rate": 0.71,
+	"tint": "#f4a7bd",
+	"skills": [
+		{"name":"그림자 걸음","kind":"dash","damage":36,"reach":310,"radius":52,"cooldown":5.0},
+		{"name":"빈틈 가르기","kind":"mark","damage":18,"reach":225,"radius":74,"cooldown":6.0},
+		{"name":"연막 엄호","kind":"guard","damage":29,"reach":155,"radius":132,"cooldown":9.0}
+	]
+}

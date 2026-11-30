@@ -1,0 +1,16 @@
+{
+	"id": "cain",
+	"name": "카인",
+	"role": "창기사",
+	"hp": 141,
+	"speed": 227,
+	"damage": 18,
+	"reach": 116,
+	"rate": 0.83,
+	"tint": "#ffa98d",
+	"skills": [
+		{"name":"창끝 돌파","kind":"dash","damage":36,"reach":300,"radius":58,"cooldown":4.8},
+		{"name":"반달 휩쓸기","kind":"sweep","damage":32,"reach":188,"radius":102,"cooldown":6.2},
+		{"name":"근위의 맹세","kind":"guard","damage":31,"reach":155,"radius":145,"cooldown":9.0}
+	]
+}

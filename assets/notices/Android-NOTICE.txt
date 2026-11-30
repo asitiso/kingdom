@@ -1,0 +1,15 @@
+Android 배포판 구성요소
+
+이 게임의 Android 배포판에는 Godot 4.7.2의 Android 내보내기 템플릿이 사용됩니다.
+
+AndroidX · Android Open Source Project 및 기여자
+Fragment 1.8.6, Core SplashScreen 1.0.1, DocumentFile 1.1.0 및 AndroidX 런타임 의존성
+Apache License 2.0 · 아래 구성요소 라이선스 전문 참조
+
+Kotlin 표준 라이브러리 2.1.21 · JetBrains 및 기여자
+kotlinx.coroutines Core JVM 및 Android 1.6.4 · Kotlin 프로젝트 기여자
+Apache License 2.0 · 아래 구성요소 라이선스 전문 참조
+
+libc++_shared.so · LLVM Project
+Android NDK r29 (29.0.14206865), ARM64 및 x86-64
+Apache License 2.0 with LLVM Exceptions · 이 화면 끝의 LLVM 라이선스 참조
