@@ -39,9 +39,12 @@ cp -R assets data scenes scripts "$project"
 cp project.godot export_presets.cfg default_bus_layout.tres "$project"
 cp tools/web-template/web_nothreads_release.zip "$project/tools/web-template"
 
-# Recompress the previously optimized backdrops in the isolated Web build.
+# Limit large backdrop textures in the Web build and keep the two lossless illustrations.
 find "$project/assets/backdrops" -type f -name '*.webp.import' \
-    -exec sed -i -E 's|^compress/lossy_quality=0\.96\r?$|compress/lossy_quality=0.90|' {} +
+    ! -name 'title.webp.import' ! -name 'mother_record.webp.import' \
+    -exec sed -i -E \
+        -e 's|^compress/lossy_quality=0\.96\r?$|compress/lossy_quality=0.90|' \
+        -e 's|^process/size_limit=0\r?$|process/size_limit=1440|' {} +
 
 "$godot" --headless --editor --path "$project" --import
 generated="$scratch/export"
