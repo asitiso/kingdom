@@ -22551,17 +22551,20 @@ func _input(event: InputEvent) -> void:
 			mouse_press_device = NO_AIM_POINTER
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and not is_instance_valid(modal):
-		if event.keycode == KEY_ESCAPE:
-			_cancel_aim_or_pause()
-		elif is_instance_valid(arena) and event.keycode in [KEY_1, KEY_2, KEY_3]:
-			battle_move_focus = -1
-			arena.quick_cast(event.keycode - KEY_1)
 	if is_instance_valid(modal):
-		if modal.name in [&"WillowPracticeMenu", &"ThirdTitlePractice", &"ThirdPracticeVariant"] and event.is_action_pressed("ui_cancel"):
+		if (event.is_action_pressed("ui_cancel") and modal.name in [
+				&"PauseMenu", &"WillowPracticeMenu", &"ThirdTitlePractice", &"ThirdPracticeVariant"]):
 			get_viewport().set_input_as_handled()
 			_handle_system_back(page.get_instance_id(), modal.get_instance_id())
 		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			_cancel_aim_or_pause()
+			return
+		elif is_instance_valid(arena) and event.keycode in [KEY_1, KEY_2, KEY_3]:
+			battle_move_focus = -1
+			arena.quick_cast(event.keycode - KEY_1)
 	if (event is InputEventScreenTouch and event.pressed and not event.is_canceled()
 			and (battle_move_focus < 0 or battle_move_attack_origin != Vector2.INF)):
 		var order := _world_press(event.position)

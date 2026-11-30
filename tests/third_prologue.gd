@@ -929,6 +929,26 @@ func _check_title_third_practice(save_hash: String) -> void:
 	battle._step_bell(battle.bell.charge_left + 0.01)
 	expect(battle.third_warning_releases == 1 and battle.third_warning_interruptions == 0,
 		"a third bell that rings is counted as a release")
+	escape.pressed = true
+	root.push_input(escape, true)
+	if expect(is_instance_valid(game.modal) and game.modal.name == &"PauseMenu" and not battle.is_processing(),
+			"the first Escape pauses the current battle"):
+		var pause_menu := game.modal
+		escape.echo = true
+		root.push_input(escape, true)
+		expect(game.modal == pause_menu and not battle.is_processing(), "holding Escape leaves the battle paused")
+		escape.echo = false
+		escape.pressed = false
+		root.push_input(escape, true)
+		escape.pressed = true
+		root.push_input(escape, true)
+		expect(game.modal == null and game.arena == battle and battle.is_processing(),
+			"a second Escape resumes the same battle")
+		if game.modal == pause_menu:
+			game._resume()
+	escape.pressed = false
+	root.push_input(escape, true)
+	battle.set_process(false)
 	tap(game.battle_pause_button)
 	expect(not game.modal.has_node("ThirdPauseChangeCondition"), "a fixed-condition bell practice does not offer a condition change")
 	tap(game.modal.get_node("SecondaryAction"))
