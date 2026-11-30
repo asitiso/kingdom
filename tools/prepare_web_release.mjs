@@ -5,11 +5,22 @@ import { dirname, join } from "node:path";
 
 const [source, output] = process.argv.slice(2);
 const assetNames = (await readdir(source)).filter(name => name.startsWith("index.") && name !== "index.html").sort();
+const originalEngine = await readFile(join(source, "index.js"), "utf8");
+// Let a failed response body reject the package read and reach Godot's retry loop.
+const streamCompletion = /(onloadprogress\(reader, controller\)\.then\(function \(\) \{\r?\n\s+controller\.close\(\);\r?\n\s+\})\);/g;
+if ([...originalEngine.matchAll(streamCompletion)].length !== 1) {
+  throw new Error("The Godot Web downloader changed. Check the response stream error handling.");
+}
+const engine = originalEngine.replace(streamCompletion, "$1, error => controller.error(error));");
 const hash = createHash("sha256");
 for (const name of assetNames) {
   const fileHash = createHash("sha256");
-  for await (const chunk of createReadStream(join(source, name))) {
-    fileHash.update(chunk);
+  if (name === "index.js") {
+    fileHash.update(engine);
+  } else {
+    for await (const chunk of createReadStream(join(source, name))) {
+      fileHash.update(chunk);
+    }
   }
   hash.update(name).update(fileHash.digest());
 }
@@ -110,7 +121,9 @@ if (dirname(resolvedGameDirectory) !== await realpath(output)) {
 }
 const assetDirectory = join(resolvedGameDirectory, release);
 await mkdir(assetDirectory, { recursive: true });
-await Promise.all(assetNames.map(name => copyFile(join(source, name), join(assetDirectory, name))));
+await Promise.all(assetNames.map(name => name === "index.js"
+  ? writeFile(join(assetDirectory, name), engine)
+  : copyFile(join(source, name), join(assetDirectory, name))));
 const webFiles = ["web-cache.js", "cache-worker.js", "manifest.webmanifest", "app-icon-512.png"];
 await Promise.all(webFiles.map(name => copyFile(join("tools", "web", name), join(output, name))));
 await copyFile(join(source, "index.icon.png"), join(output, "app-icon-192.png"));
