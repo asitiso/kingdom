@@ -1067,6 +1067,14 @@ func _check_title_third_practice(save_hash: String) -> void:
 				metric = "봉쇄 경보 중단"
 			expect(result.contains(metric) and result.contains("연습 조건"), "the result shows the objective and selected condition")
 			expect(not game.modal.has_node("ThirdPracticePrevious"), "the first attempt in a condition has no previous result")
+			var remaining_name := "돌계단" if index == 0 else str(Third.REPAIRS[checkpoint.repair][0])
+			var next_condition := _modal_button(remaining_name + " 도전")
+			expect(next_condition != null, "the first victory offers the remaining condition by name")
+			if next_condition != null:
+				var bounds := next_condition.get_global_rect()
+				expect(bounds.size.y >= 48 and not bounds.intersects(_modal_button("임무 선택").get_global_rect())
+					and not bounds.intersects(_modal_button("다시 체험").get_global_rect()),
+					"the remaining condition has a separate touch target on both maps")
 			if index == 1:
 				var selected := game.third_control_repair
 				var previous_metric := result.get_slice("\n", 1)
@@ -1095,37 +1103,38 @@ func _check_title_third_practice(save_hash: String) -> void:
 					expect(not previous.get_global_rect().intersects(_modal_button("다시 체험").get_global_rect()),
 						"the previous result stays above the retry control")
 					await capture("third-practice-previous-result")
-			var change := _modal_button("조건 바꾸기")
-			if not expect(change != null, "an earlier battle result can open its condition chooser directly"):
+			var change := _modal_button("조건 바꾸기") if index == 1 else next_condition
+			if not expect(change != null, "the result gives a way to try the other condition"):
 				return
 			expect(not change.get_global_rect().intersects(_modal_button("다시 체험").get_global_rect())
 				and not change.get_global_rect().intersects(_modal_button("임무 선택").get_global_rect()),
 				"the result actions keep separate touch areas")
-			await capture("third-practice-change-condition-" + ("defeat" if index == 1 else "victory"))
+			await capture("third-practice-change-condition-defeat" if index == 1 else "third-practice-next-condition")
 			tap(change)
 			await SceneWait.after_preparation(game)
-			if not expect(is_instance_valid(game.modal) and game.modal.name == &"ThirdPracticeVariant"
-				and game.stage == "title", "changing conditions bypasses the mission list"):
-				return
-			var last := game.modal.get_node("ThirdPracticeVariantOption1") as Button
-			var next := game.modal.get_node("ThirdPracticeVariantOption0") as Button
-			expect(last.text.ends_with("· 방금 플레이") and next.has_focus(),
-				"after the alternate condition the chooser marks it and focuses the story condition")
-			if index == 0:
+			if index == 1:
+				if not expect(is_instance_valid(game.modal) and game.modal.name == &"ThirdPracticeVariant"
+					and game.stage == "title", "changing conditions bypasses the mission list"):
+					return
+				var last := game.modal.get_node("ThirdPracticeVariantOption1") as Button
+				var next := game.modal.get_node("ThirdPracticeVariantOption0") as Button
+				expect(last.text.ends_with("· 방금 플레이") and next.has_focus(),
+					"after the alternate condition the chooser marks it and focuses the story condition")
 				tap(game.modal.get_node("ThirdPracticeVariantOptionBack"))
 				await SceneWait.after_preparation(game)
-				entry = game.modal.get_node("ThirdTitleMission2") as Button
-				progress = game.modal.get_node_or_null("ThirdTitleMissionBest2") as Label
-				expect(progress != null and progress.text == "조건 클리어 1/2 · 돌계단 남음",
-					"winning one bridge route shows one clear and names the remaining route")
+				entry = game.modal.get_node("ThirdTitleMission3") as Button
+				progress = game.modal.get_node_or_null("ThirdTitleMissionBest3") as Label
+				expect(progress != null and progress.text == "조건 클리어 1/2 · %s 남음" % remaining_name,
+					"winning one repair route shows one clear and names the remaining repair")
 				await capture("third-title-practice-partial-progress")
 				tap(entry)
 				await SceneWait.after_preparation(game)
-			tap(game.modal.get_node("ThirdPracticeVariantOption0"))
-			await SceneWait.after_preparation(game)
+				tap(game.modal.get_node("ThirdPracticeVariantOption0"))
+				await SceneWait.after_preparation(game)
 			expect(game._in_third_practice() and game.stage == earlier[index]
 				and (game.third_bridge_route == checkpoint.route if index == 0 else game.third_control_repair == checkpoint.repair),
-				"the original condition can be selected from the result shortcut")
+				"one tap after victory starts the remaining bridge route" if index == 0 else
+					"condition selection starts the remaining control-post repair")
 			battle = game.arena
 			battle.set_process(false)
 			_fight_to_result(battle)

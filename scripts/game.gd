@@ -18669,17 +18669,27 @@ func _finish_third_practice(won: bool) -> void:
 		third_practice_best[key] = best
 		settings_dirty = true
 		settings_timer.start()
+	var choices := ThirdPrologue.ROUTES if stage == ThirdPrologue.BRIDGE else ThirdPrologue.REPAIRS
+	var continue_copy := exit_caption
+	var continue_action := _leave_third_practice
 	var extra: Array = []
 	if not variant.is_empty():
 		extra = ["조건 바꾸기", _change_third_practice_condition]
+		if won and best > 0:
+			var remaining := choices.keys().filter(func(condition: String) -> bool:
+				return condition != variant and not third_practice_best.has(mission + "/" + condition))
+			if remaining.size() == 1:
+				var next_condition: String = remaining[0]
+				continue_copy = "%s 도전" % choices[next_condition][0]
+				continue_action = _prepare_third_practice.bind(mission, third_practice_back, exit_caption, next_condition)
+				extra = [exit_caption, _leave_third_practice]
 	if won:
 		var outcome := "전장의 적을 모두 물리쳤습니다."
 		if mission == ThirdPrologue.EVACUATE:
 			outcome = "피난 수레가 목적지에 도착했습니다."
 		if not variant.is_empty():
-			var choices := ThirdPrologue.ROUTES if stage == ThirdPrologue.BRIDGE else ThirdPrologue.REPAIRS
 			outcome = "연습 조건 · " + str(choices[variant][0])
-		_dialog("체험 임무 완료", outcome + "\n" + summary, exit_caption, _leave_third_practice, "다시 체험", retry, extra, DialogLayout.BATTLE_RESULT)
+		_dialog("체험 임무 완료", outcome + "\n" + summary, continue_copy, continue_action, "다시 체험", retry, extra, DialogLayout.BATTLE_RESULT)
 	else:
 		var hint := "다시 체험하거나 ‘%s’를 누르세요." % exit_caption if extra.is_empty() else (
 			"같은 조건으로 다시 체험하거나 조건을 바꿀 수 있습니다.")
