@@ -27,6 +27,17 @@ async function startKingdomGame(engine, options) {
   return engine.startGame(options);
 }
 
+function reportKingdomStartupProgress(current, total) {
+  const label = document.getElementById("kingdom-progress-text");
+  let message = "게임 데이터 받는 중";
+  if (total > 0) {
+    message = current >= total
+      ? "게임 시작 준비 중"
+      : `${message} ${Math.floor(current / total * 100)}%`;
+  }
+  if (label.textContent !== message) label.textContent = message;
+}
+
 function displayKingdomStartupFailure(error, displayFailureNotice) {
   displayFailureNotice(error);
   const notice = document.getElementById("status-notice");

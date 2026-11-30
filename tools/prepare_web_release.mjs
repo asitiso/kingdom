@@ -17,8 +17,14 @@ const release = hash.digest("hex").slice(0, 20);
 const gameDirectory = join(output, "game");
 const original = await readFile(join(source, "index.html"), "utf8");
 const startupFailure = "}, displayFailureNotice);";
-if (!original.includes("<head>") || !original.includes("engine.startGame({") ||
-    original.split(startupFailure).length !== 2) {
+const splashSource = 'src="index.png"';
+const progressElement = '<progress id="status-progress"></progress>';
+const progressDisplay = "statusProgress.style.display";
+const progressCallback = "'onProgress': function (current, total) {";
+const shellMarkers = [
+  "<head>", "engine.startGame({", splashSource, progressElement, progressDisplay, progressCallback, startupFailure,
+];
+if (shellMarkers.some(marker => original.split(marker).length !== 2)) {
   throw new Error("The Godot Web shell changed. Check the web startup integration.");
 }
 const shell = original.replace('<html lang="en">', '<html lang="ko">').replace("<head>", `<head>
@@ -27,6 +33,34 @@ const shell = original.replace('<html lang="en">', '<html lang="ko">').replace("
     <meta name="theme-color" content="#191526">
     <meta name="apple-mobile-web-app-title" content="왕국의 길">
     <style>
+      body #status { background: #191526; }
+      #status > #status-splash {
+        width: clamp(5rem, 24vmin, 9rem);
+        height: auto;
+        border-radius: 1rem;
+      }
+      #kingdom-progress {
+        display: none;
+        position: absolute;
+        bottom: 8%;
+        width: min(82%, 26rem);
+        box-sizing: border-box;
+        padding: 0.8rem 1rem;
+        border: 1px solid #927347;
+        border-radius: 0.5rem;
+        background: #241f36;
+        color: #fff0cf;
+        font: 600 1rem system-ui, sans-serif;
+        text-align: center;
+      }
+      #kingdom-progress-text { margin: 0 0 0.5rem; font-variant-numeric: tabular-nums; }
+      #kingdom-progress #status-progress {
+        display: block;
+        position: static;
+        width: 100%;
+        height: 0.65rem;
+        accent-color: #f0c477;
+      }
       #status-notice.kingdom-startup-failure {
         padding: 1.25rem;
         border-color: #927347;
@@ -48,6 +82,13 @@ const shell = original.replace('<html lang="en">', '<html lang="ko">').replace("
       #kingdom-retry:focus-visible { outline: 2px solid white; outline-offset: 3px; }
     </style>
     <script src="/web-cache.js"></script>`)
+  .replace(splashSource, 'src="/app-icon-192.png"')
+  .replace(progressElement, `<div id="kingdom-progress">
+      <p id="kingdom-progress-text">다운로드 준비 중</p>
+      <progress id="status-progress" aria-label="게임 데이터 다운로드"></progress>
+    </div>`)
+  .replace(progressDisplay, "statusProgress.parentElement.style.display")
+  .replace(progressCallback, `${progressCallback}\n\t\t\t\treportKingdomStartupProgress(current, total);`)
   .replace("engine.startGame({", "startKingdomGame(engine, {")
   .replace(startupFailure, "}, error => displayKingdomStartupFailure(error, displayFailureNotice));");
 
