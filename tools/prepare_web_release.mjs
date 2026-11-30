@@ -16,16 +16,40 @@ for (const name of assetNames) {
 const release = hash.digest("hex").slice(0, 20);
 const gameDirectory = join(output, "game");
 const original = await readFile(join(source, "index.html"), "utf8");
-if (!original.includes("<head>") || !original.includes("engine.startGame({")) {
-  throw new Error("The Godot Web shell changed. Check the game cache integration.");
+const startupFailure = "}, displayFailureNotice);";
+if (!original.includes("<head>") || !original.includes("engine.startGame({") ||
+    original.split(startupFailure).length !== 2) {
+  throw new Error("The Godot Web shell changed. Check the web startup integration.");
 }
 const shell = original.replace('<html lang="en">', '<html lang="ko">').replace("<head>", `<head>
     <base href="/game/${release}/">
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#191526">
     <meta name="apple-mobile-web-app-title" content="왕국의 길">
+    <style>
+      #status-notice.kingdom-startup-failure {
+        padding: 1.25rem;
+        border-color: #927347;
+        background: #241f36;
+        color: #fff0cf;
+      }
+      #kingdom-startup-message { margin: 0 0 1rem; }
+      #kingdom-retry {
+        min-height: 48px;
+        padding: 0.5rem 1.25rem;
+        border: 1px solid #f1d18c;
+        border-radius: 0.5rem;
+        background: #f0c477;
+        color: #241c31;
+        font: inherit;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      #kingdom-retry:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    </style>
     <script src="/web-cache.js"></script>`)
-  .replace("engine.startGame({", "startKingdomGame(engine, {");
+  .replace("engine.startGame({", "startKingdomGame(engine, {")
+  .replace(startupFailure, "}, error => displayKingdomStartupFailure(error, displayFailureNotice));");
 
 await mkdir(gameDirectory, { recursive: true });
 const resolvedGameDirectory = await realpath(gameDirectory);

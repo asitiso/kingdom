@@ -26,3 +26,21 @@ async function startKingdomGame(engine, options) {
   }
   return engine.startGame(options);
 }
+
+function displayKingdomStartupFailure(error, displayFailureNotice) {
+  displayFailureNotice(error);
+  const notice = document.getElementById("status-notice");
+  document.getElementById("status-splash").hidden = true;
+  notice.classList.add("kingdom-startup-failure");
+  const message = document.createElement("p");
+  message.id = "kingdom-startup-message";
+  message.textContent = "게임을 불러오지 못했습니다.";
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.id = "kingdom-retry";
+  retry.textContent = "다시 시도";
+  retry.setAttribute("aria-describedby", message.id);
+  retry.addEventListener("click", () => location.reload());
+  notice.replaceChildren(message, retry);
+  retry.focus();
+}
